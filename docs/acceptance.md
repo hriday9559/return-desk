@@ -1,6 +1,6 @@
 # Acceptance and release record
 
-**Build:** Return Desk 1.1, 10 December 2026. **Scope:** Fictional data and one reviewer. **Result:** The release has 22 automated policy/storage checks and a separate browser suite. Merchant acceptance remains open.
+**Build:** Return Desk 1.1, 10 December 2026. **Scope:** Fictional data and one reviewer. **Result:** 22 policy and storage checks passed locally. All 17 browser assertions passed on the published build. Merchant acceptance remains open.
 
 ## Executed checks
 
@@ -34,3 +34,7 @@ Run with a fresh workspace. The [browser acceptance harness](../tests/browser.ht
 ## Known limits and disposition
 
 The live browser run confirmed both handoff paths and persistence. The automated viewport and focus checks cover specific regressions. A full assistive-technology audit and merchant usability sessions remain open. Release is suitable as a portfolio prototype. Shared merchant deployment needs authoritative evidence, transactional writes, access controls and a downstream delivery audit as described in the [handoff](workflow.md).
+
+## Published verification
+
+Tested [application revision d781a29](https://github.com/hriday9559/return-desk/commit/d781a293cbdaef36e3c9d15ab20fabe73debf273) on GitHub Pages on 10 December 2026. The browser suite passed all 17 assertions, including a 375 px viewport, all three destinations, reload persistence and the blocked-storage fallback. A separate keyboard check activated **Skip to selected case** with Enter and verified that Tab moved focus to **Route case**. The comparison worksheet matched all six application cases and deadlines.
