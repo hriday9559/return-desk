@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Return Desk browser acceptance</title>
+<h1>Browser acceptance</h1><p>Runs against fictional cases on this origin. Use a dedicated test origin.</p>
+<button id="run">Run browser checks</button><pre id="result">Ready</pre><iframe title="Test workspace" hidden></iframe>
+<script>
+const frame=document.querySelector('iframe');
+const result=document.getElementById('result');
+const checks=[];
+function check(condition,label){if(!condition)throw Error(label);checks.push(label)}
+async function load(){
+  const ready=new Promise(resolve=>frame.addEventListener('load',resolve,{once:true}));
+  frame.src='../index.html?run='+Math.random();await ready;
+}
+async function run(){
+  const button=document.getElementById('run');button.disabled=true;checks.length=0;
+  const field=id=>frame.contentDocument.getElementById(id);
+  const select=(id,val)=>{field(id).value=val;field(id).dispatchEvent(new Event('change'))};
+  const search=val=>{field('query').value=val;field('query').dispatchEvent(new Event('input'))};
+  const reset=answer=>{frame.contentWindow.confirm=()=>answer;field('reset').click()};
+  const submit=()=>frame.contentDocument.querySelector('form').requestSubmit();
+  try{
+    await load();reset(true);
+    check(field('open').textContent==='6' && field('late').textContent==='2','Initial counts');
+    check(field('action').options[2].disabled,'Refund blocked on pending inspection');
+    field('note').value='Please attach the condition report.';submit();
+    check(field('detail').textContent.includes('Warehouse operations') && field('closed').textContent==='1','Warehouse handoff');
+    select('filter','Awaiting review');check(field('caseTitle').textContent==='Merino polo','Next overdue case');
+    select('action','Recommend refund');field('note').value='Garment passed inspection on intake.';submit();
+    check(field('detail').textContent.includes('Finance review') && field('late').textContent==='0','Finance handoff');
+    await load();select('filter','Decided');
+    check(field('cases').querySelectorAll('button').length===2,'Decisions survive reload');
+    search('unknown');check(!field('action') && field('detail').textContent.includes('No case selected'),'Empty search');
+    search('');reset(false);check(field('closed').textContent==='2','Cancelled reset');
+    reset(true);check(field('closed').textContent==='0' && field('filter').value==='Awaiting review','Confirmed reset');
+    result.dataset.status='passed';result.textContent=checks.join('\n')+'\nAll checks passed.';
+  }catch(err){result.dataset.status='failed';result.textContent=checks.join('\n')+'\nFAIL — '+err.message}
+  button.disabled=false;
+}
+document.getElementById('run').onclick=run;
+if(new URLSearchParams(location.search).has('autorun'))run();
+</script></html>
