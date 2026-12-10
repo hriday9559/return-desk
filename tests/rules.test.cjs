@@ -64,7 +64,7 @@ test('R5 · rejects a second routing decision', () => {
 function storedCase(raw,options={}){
   const warning={textContent:''};
   const localStorage={getItem(){if(options.blocked)throw Error('Access denied');return raw}};
-  const sandbox={document:{getElementById(){return warning}},localStorage};
+  const sandbox={URLSearchParams,location:{search:''},document:{getElementById(){return warning}},localStorage};
   const prefix=scripts[1].split('let selected=')[0];
   const api=vm.runInNewContext(scripts[0]+'\n'+prefix+'\n;({read,memory,cases})',sandbox);
   if(options.saved)api.memory[bag.id]=saved;
@@ -89,4 +89,21 @@ test('R5 · malformed storage produces an actionable warning',()=>{
 test('R6 · blocked storage and session fallback are supported',()=>{
   assert.match(storedCase(null,{blocked:true}).warning,/session only/);
   assert.equal(storedCase(null,{blocked:true,saved:true}).record,saved);
+});
+
+test('Blank routing decision cannot be committed',()=>{
+  assert.throws(()=>decide(bag,null,'',note,timestamp),/Select a routing/);
+});
+test('Receipt retains historical owner and evidence across reloads',()=>{
+  const record={...saved,owner:'Warehouse shift lead',evidence:'Original intake evidence.'};
+  const restored=storedCase(JSON.stringify(record)).record;
+  assert.equal(restored.owner,record.owner);
+  assert.equal(restored.evidence,record.evidence);
+  assert.equal(restored.policy,record.policy);
+});
+test('Prior release decisions remain readable without invented snapshots',()=>{
+  const legacy={action:saved.action,reason:saved.reason,time:saved.time};
+  const restored=storedCase(JSON.stringify(legacy)).record;
+  assert.equal(restored.owner,'Warehouse operations');
+  assert.equal(restored.evidence,undefined);
 });

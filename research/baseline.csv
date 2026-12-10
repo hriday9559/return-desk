@@ -1,0 +1,7 @@
+case_id,item,exception,value_inr,deadline_ist_2026_12_10,receipt,inspection,evidence,chosen_action,next_team,decision_reason
+RD-1042,Canvas weekender,Condition mismatch,3490,09:00,Received,Pending,Intake scan logged. Condition report is missing.,,,
+RD-1047,Merino polo,Packaging damaged,2190,11:00,Received,Passed,Outer wrap torn. Inspection confirms item is saleable.,,,
+RD-1051,Court sneakers,Carrier discrepancy,4290,13:00,In transit,Pending,Carrier scan shows a sorting hub. Warehouse has no receipt.,,,
+RD-1053,Linen overshirt,Item mismatch,2890,14:00,Received,Failed,SKU on the garment differs from the order line.,,,
+RD-1056,Everyday tote,Review requested,1590,16:00,Received,Passed,Item and tag match. Packaging and item passed inspection.,,,
+RD-1060,Ribbed cardigan,Label unreadable,3290,20:00,Received,Pending,Warehouse received the parcel. A second label scan is pending.,,,

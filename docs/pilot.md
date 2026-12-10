@@ -45,3 +45,17 @@ Join by assigned task ID and retain first accepted submission. Exclude practice 
 **Illustrative viability check.** At 600 exceptions per month, saving 45 seconds per case releases 7.5 staff hours per month. At an assumed ₹300 per staff hour, gross time value is ₹2,250 per month before integration, training and support. These are sensitivity inputs. A small standalone subscription could be hard to justify on time savings alone. Measure actual volume, time and rework before pricing or proposing a build.
 
 **Rollback.** During shadow use, the existing queue remains authoritative. Pause new recommendations on stale warehouse evidence, incorrect policy mapping or an unsafe recommendation. The operations lead reconciles affected case IDs in the source queue. Resume only after a corrected rule passes regression checks and the merchant policy owner signs off.
+
+## Break-even decision
+
+Monthly break-even volume = monthly incremental cost × 3,600 ÷ (seconds saved per case × loaded hourly staff cost). The table uses an assumed ₹3,000 monthly incremental cost and ₹300/hour. Each row is a scenario, not an observed result.
+
+| Seconds saved per exception | Exceptions/month needed to break even | Gross monthly capacity value at 600 exceptions | Monthly value less assumed cost |
+| --- | ---: | ---: | ---: |
+| 15 | 2,400 | ₹750 | −₹2,250 |
+| 45 | 800 | ₹2,250 | −₹750 |
+| 90 | 400 | ₹4,500 | +₹1,500 |
+
+At 600 exceptions per month, the threshold is 60 seconds saved per exception. If the merchant cannot redeploy recovered time, realized cash savings may be zero. Include integration, support and training in incremental cost. Compare with configuring the existing queue. If the merchant's observed volume, handling time and redeployable capacity cannot justify cost, end the standalone build or narrow it to configuration.
+
+[Baseline worksheet](../research/baseline.csv) · [Observation sheet](../research/observations.csv) · [Moderator and grading guide](../research/field-study.md)

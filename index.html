@@ -6,9 +6,16 @@
 <style>
 :root{font:16px/1.48 "Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#172e29;background:#f4f5f1;--ink:#133b32;--line:#d4ddd6;--muted:#52675d}
 *{box-sizing:border-box}body{margin:0}header{background:var(--ink);color:white;padding:16px max(5vw,20px);display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-size:20px;font-weight:750;letter-spacing:-.6px}.symbol{color:#deed9e;margin-right:8px}.tag{font-size:13px;color:#e3efce}main,footer{max-width:1260px;margin:auto;padding:30px clamp(16px,4vw,54px)}h1{font:normal clamp(40px,5vw,66px)/1.02 Georgia,serif;letter-spacing:-2.4px;margin:18px 0 12px}h2,h3,p{margin:0 0 10px}h2{font-size:20px}h3{font-size:15px}.muted,small,dt{color:var(--muted)}.metrics{margin:24px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.metric,article,aside{background:white;border:1px solid var(--line);border-radius:12px}.metric{padding:15px 20px}.metric b{display:block;font-size:32px;line-height:1.2;font-variant-numeric:tabular-nums}.metric span{font-size:13px;color:var(--muted)}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,.86fr);gap:18px;align-items:start}article,aside{padding:22px}input,select,textarea,button{font:inherit}input,select,textarea{width:100%;border:1px solid #a4b0a8;border-radius:6px;background:white;color:inherit;padding:9px}textarea{resize:vertical;min-height:68px}button{cursor:pointer;color:inherit}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #287db7;outline-offset:2px}.filters{display:grid;grid-template-columns:1fr 140px;gap:10px}label{display:block;font-size:13px;font-weight:650;margin:10px 0 4px}.cases{margin-top:16px}.row{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:white;padding:14px 12px}.row:hover,.row[aria-current=true]{background:#edf3e8}.row[aria-current=true]{box-shadow:inset 3px 0 #286745}.row strong{display:block;font-size:16px}.line,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.id{font:12px/1.5 ui-monospace,monospace;color:var(--muted)}.pill{font-size:12px;background:#edf0eb;border-radius:12px;padding:2px 8px}.late{color:#872f17;background:#fbe3d4}.soon{color:#704a09;background:#fcf1c6}.ok{color:#205332;background:#e4f2dd}aside h2{font:32px/1.14 Georgia,serif;margin:8px 0 15px}.facts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}dt{font-size:12px}dd{margin:2px 0;font-weight:600}.evidence{padding:12px 14px;background:#f4f6f1;border-radius:7px}.evidence p{margin:4px 0}.primary,footer button{border:0;border-radius:6px;padding:10px 16px}.primary{background:var(--ink);color:white;margin:10px 0 0}.primary:disabled{opacity:.55;cursor:default}footer{padding-top:8px;font-size:13px}footer button{background:white;border:1px solid var(--line)}ol{padding-left:20px}li{margin:8px 0;overflow-wrap:anywhere}.history{border-top:1px solid var(--line);margin-top:18px;padding-top:14px}.error{color:#872f17}.notice:empty{display:none}.notice{background:#fff0be;padding:10px}.empty{padding:20px 0}#feedback{min-height:1.5em;margin-top:5px}@media(max-width:760px){.layout{grid-template-columns:1fr}.metrics{gap:6px}.metric{padding:10px}.filters{grid-template-columns:1fr 120px}main{padding-top:16px}article,aside{padding:16px}.cases{max-height:330px;overflow-y:auto}}
+
+aside,.layout>*{min-width:0} select,textarea,input{max-width:100%}
+.history p{overflow-wrap:anywhere}.history button{margin-top:12px}
+#caseTitle:focus-visible{outline:3px solid #287db7;outline-offset:3px}
+.skip{position:absolute;left:12px;top:-80px;background:white;padding:10px;color:var(--ink)}
+.skip:focus{top:8px;z-index:2}
+@media(max-width:420px){.filters{grid-template-columns:minmax(0,1fr) 116px}.metrics{grid-template-columns:repeat(3,minmax(0,1fr))}.metric span{font-size:12px}.layout{grid-template-columns:minmax(0,1fr)}select{font-size:16px}}
 </style>
 </head><body>
-<header><div class="brand"><span class="symbol" aria-hidden="true">↩</span>Return Desk</div><span class="tag">Demo workspace · Retail operations</span></header>
+<a href="#caseTitle" class="skip">Skip to selected case</a><header><div class="brand"><span class="symbol" aria-hidden="true">↩</span>Return Desk</div><span class="tag">Demo workspace · Retail operations</span></header>
 <main><h1>Exception queue</h1><p class="muted">Review the evidence and route each return to its next owner.</p><p id="warning" class="notice" role="status"></p>
 <div class="metrics" aria-label="Workspace totals"><div class="metric"><b id="open"></b><span>Awaiting review</span></div><div class="metric"><b id="late"></b><span>Past review deadline</span></div><div class="metric"><b id="closed"></b><span>Decisions recorded</span></div></div>
 <div class="layout"><article><h2>Cases</h2><div class="filters"><div><label for="query">Search cases</label><input id="query" type="search" placeholder="Case ID, item or exception"></div><div><label for="filter">View</label><select id="filter"><option>Awaiting review</option><option>Decided</option><option>All cases</option></select></div></div><div id="cases" class="cases"></div></article>
@@ -34,7 +41,8 @@ function decide(c,previous,action,note,time){
   if(action==='Recommend refund' && !canRecommend(c)) throw Error('Receipt and a passed inspection are required.');
   const reason=note.trim();
   if(reason.length<10 || reason.length>240) throw Error('Enter a reason of 10 to 240 characters.');
-  return {action,reason,time};
+  return {action,reason,time,recordVersion:2,owner:owners[action],policy:'Demo returns policy 1',
+    receipt:c.receipt,inspection:c.inspection,evidence:c.evidence};
 }
 function visibleCases(status,query,decisions){
   const term=query.trim().toLowerCase();
@@ -45,7 +53,8 @@ function deadline(c){const h=(c.due-snapshot)/3600000;return h<0?Math.abs(h)+'h 
 </script>
 <script>
 const el=id=>document.getElementById(id);
-const storageKey='return-desk.v1';
+const testId=new URLSearchParams(location.search).get('acceptance');
+const storageKey=/^[a-z0-9]{16,40}$/.test(testId || '')?'return-desk.test.'+testId:'return-desk.v1';
 const memory={};
 function warn(){el('warning').textContent='Browser storage is unavailable. Decisions will last for this session only.'}
 function read(c){
@@ -56,10 +65,19 @@ function read(c){
   try{
     const d=JSON.parse(raw);
     if(!Number.isFinite(Date.parse(d.time)))throw Error();
-    return decide(c,null,d.action,d.reason,d.time);
+    if(d.recordVersion===2){
+      for(const key of ['owner','policy','receipt','inspection','evidence','reason','action']){
+        if(typeof d[key]!=='string' || !d[key].trim())throw Error();
+      }
+      if(d.action==='Recommend refund' && !canRecommend(d))throw Error();
+      return d;
+    }
+    const legacy=decide(c,null,d.action,d.reason,d.time);
+    return {action:legacy.action,reason:legacy.reason,time:legacy.time,owner:legacy.owner};
   }catch{el('warning').textContent='A saved case could not be read. Reset the demo to restore the sample queue.';return memory[c.id]}
 }
 let selected=cases[0].id;
+const drafts=new Map();
 function node(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n}
 function render(){
   const decisions=Object.fromEntries(cases.map(c=>[c.id,read(c)]));
@@ -82,25 +100,41 @@ function render(){
   for(const [key,val] of [['Item value','₹'+c.amount.toLocaleString('en-IN')],['Review deadline',deadline(c)],['Receipt',c.receipt],['Inspection',c.inspection]]){const g=node('div');g.append(node('dt','',key),node('dd','',val));facts.append(g)}panel.append(facts);
   const evidence=node('div','evidence');evidence.append(node('h3','','Evidence on file'),node('p','',c.evidence));panel.append(evidence);
   if(d){
-    const h=node('div','history');h.append(node('h3','','Decision record'),node('p','',d.action+' → '+owners[d.action]),node('p','',d.reason),node('small','','Saved '+new Date(d.time).toLocaleString()));panel.append(h);return
+    const h=node('div','history');
+    h.append(node('h3','','Decision record'),node('p','',d.action+' → '+d.owner),node('p','',d.reason),node('small','','Saved '+new Date(d.time).toLocaleString()));
+    if(d.recordVersion===2){
+      h.append(node('p','muted',d.policy+' · '+d.receipt+' / '+d.inspection),node('p','','Evidence at decision: '+d.evidence));
+    }else{
+      h.append(node('p','muted','Earlier record. Destination inferred from the original demo policy. Evidence was not captured at save.'));
+    }
+    if(open.length){
+      const next=node('button','primary','Review next open case');
+      next.onclick=()=>{el('filter').value='Awaiting review';el('query').value='';selected=undefined;render();el('caseTitle').focus()};
+      h.append(next);
+    }else h.append(node('p','muted','Queue complete. All six returns have a decision.'));
+    panel.append(h);return
   }
   const f=node('form');
-  f.innerHTML='<label for="action">Route case</label><select id="action"></select><p class="muted" id="rule"></p><label for="note">Decision reason</label><textarea id="note" required minlength="10" maxlength="240" placeholder="What evidence supports this handoff?"></textarea><br><button class="primary">Record decision</button>';
+  f.innerHTML='<label for="action">Route case</label><select id="action" required aria-describedby="rule"><option value="">Choose an action</option></select><p class="muted" id="rule"></p><label for="note">Decision reason (10–240 characters)</label><textarea id="note" required minlength="10" maxlength="240" placeholder="What evidence supports this handoff?"></textarea><br><button class="primary">Record decision</button>';
   panel.append(f);
   for(const [action,owner] of Object.entries(owners)){const opt=new Option(action+' → '+owner,action);opt.disabled=action==='Recommend refund'&&!canRecommend(c);el('action').add(opt)}
   el('rule').textContent=canRecommend(c)?'Receipt and inspection support a refund recommendation.':'Refund recommendation requires receipt and a passed inspection.';
+  const draft=drafts.get(c.id);
+  if(draft){el('action').value=draft.action;el('note').value=draft.reason}
+  const remember=()=>drafts.set(c.id,{action:el('action').value,reason:el('note').value});
+  el('action').onchange=remember;el('note').oninput=remember;
   f.onsubmit=e=>{
     e.preventDefault();
     try{
       const entry=decide(c,read(c),el('action').value,el('note').value,new Date().toISOString());
       try{localStorage.setItem(storageKey+'.'+c.id,JSON.stringify(entry))}catch{warn();memory[c.id]=entry}
-      el('filter').value='Decided';selected=c.id;render();el('caseTitle').focus();
-      el('feedback').textContent=c.id+' routed to '+owners[entry.action]+'.';
+      drafts.delete(c.id);el('filter').value='Decided';selected=c.id;render();el('caseTitle').focus();
+      el('feedback').textContent=c.id+' routed to '+entry.owner+'.';
     }catch(err){el('feedback').textContent=err.message}
   }
 }
 el('query').oninput=render;el('filter').onchange=render;
-el('reset').onclick=()=>{if(!confirm('Clear all six demo cases’ saved decisions?'))return;el('warning').textContent='';for(const c of cases){delete memory[c.id];try{localStorage.removeItem(storageKey+'.'+c.id)}catch{warn()}}selected=cases[0].id;el('filter').selectedIndex=0;el('query').value='';render();el('feedback').textContent='Demo restored.'};
+el('reset').onclick=()=>{if(!confirm('Clear all six demo cases’ saved decisions?'))return;el('warning').textContent='';drafts.clear();for(const c of cases){delete memory[c.id];try{localStorage.removeItem(storageKey+'.'+c.id)}catch{warn()}}selected=cases[0].id;el('filter').selectedIndex=0;el('query').value='';render();el('feedback').textContent='Demo restored.'};
 window.addEventListener('storage',e=>{if(!e.key||e.key.startsWith(storageKey+'.'))render()});
 render();
 </script></body></html>

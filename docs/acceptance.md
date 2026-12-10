@@ -1,6 +1,6 @@
 # Acceptance and release record
 
-**Build:** Return Desk 1.0, 10 December 2026. **Scope:** Fictional data and one reviewer. **Result:** 19 policy and storage checks passed. Nine additional browser checks passed against the published GitHub Pages build. Merchant acceptance remains open.
+**Build:** Return Desk 1.1, 10 December 2026. **Scope:** Fictional data and one reviewer. **Result:** The release has 22 automated policy/storage checks and a separate browser suite. Merchant acceptance remains open.
 
 ## Executed checks
 
@@ -17,7 +17,7 @@ Run `node --test tests/rules.test.cjs` from the project folder. The suite parses
 
 ## Browser acceptance script
 
-Run with a fresh workspace. The [browser acceptance harness](../tests/browser.html) ran on the published build. It passed nine assertions covering initial counts, refund gating, warehouse handoff, queue ordering, finance handoff, persistence after reload, empty search, cancelled reset and confirmed reset. This exercises U01–U06. U07–U09 remain manual scenarios.
+Run with a fresh workspace. The [browser acceptance harness](../tests/browser.html) runs each rehearsal in a separate temporary workspace. It covers the three routes, required action, draft recovery, decision snapshot, progression through the queue, reload, empty search, reset, storage denial, 375 px overflow and focus after navigation. Keyboard-only operation and screen-reader comprehension also need human assessment.
 
 | Case | Steps | Expected observation |
 | --- | --- | --- |
@@ -33,4 +33,4 @@ Run with a fresh workspace. The [browser acceptance harness](../tests/browser.ht
 
 ## Known limits and disposition
 
-The live browser run confirmed both handoff paths and persistence. Mobile layout, keyboard-only navigation, screen-reader behavior and storage-denial behavior in a real browser still need manual review before a facilitated user study. Release is suitable as a portfolio prototype. Shared merchant deployment needs authoritative evidence, transactional writes, access controls and a downstream delivery audit as described in the [handoff](workflow.md).
+The live browser run confirmed both handoff paths and persistence. The automated viewport and focus checks cover specific regressions. A full assistive-technology audit and merchant usability sessions remain open. Release is suitable as a portfolio prototype. Shared merchant deployment needs authoritative evidence, transactional writes, access controls and a downstream delivery audit as described in the [handoff](workflow.md).

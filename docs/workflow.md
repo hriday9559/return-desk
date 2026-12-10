@@ -33,18 +33,18 @@ Receipt and inspection are independent inputs. A contradictory pair such as In t
 | Object | Fields | Source or lifetime |
 | --- | --- | --- |
 | Case | Stable case ID, item, exception reason, value in whole INR, due instant, receipt, inspection, evidence summary | Immutable fictional fixtures in the app |
-| Decision | Action, trimmed reason, ISO decision time | Browser storage key per case under `return-desk.v1.` |
-| Destination | Fixed mapping from action to team | Derived on display from the v1 policy |
+| Decision | Action, trimmed reason, ISO decision time, destination, policy label and evidence snapshot | Browser storage key per case under `return-desk.v1.` |
+| Destination | Fixed mapping from action to team | Captured when the decision is saved. Legacy records use the original mapping. |
 | Queue status | Awaiting review or Decided | Derived from a readable, valid decision |
 | Urgency | Difference between case due time and fixed shift snapshot | Derived on display, frozen for a repeatable demo |
 
-There is one decision per item in the single-reviewer flow. The same policy checks run when writing and reading saved decisions. Invalid stored data produces a warning. A storage write error falls back to memory for the open session. A reset removes the six case keys and restores the default filters. Search and queue filters apply only to the list. Summary counts always describe the whole workspace.
+There is one decision per item in the single-reviewer flow. Submission applies the merchant policy. Reading a saved decision preserves its historical owner and evidence. Earlier v1 records are labeled and use the original destination mapping. Invalid stored data produces a warning. A storage write error falls back to memory for the open session. A reset removes the six case keys and restores the default filters. Search and queue filters apply only to the list. Summary counts always describe the whole workspace.
 
 ## Implementation notes
 
 The application is one HTML file with two scripts. The first contains fixtures and pure policy functions. The second links them to native controls and browser storage. The test runner loads the actual policy script from the HTML. User-entered notes are rendered as text. There are no outbound requests or credentials.
 
-A single-browser demo has limits. Clearing browser storage loses records. The clock does not advance. Switching cases before saving discards a draft reason. Two simultaneous writers cannot obtain a transactional lock across devices. The recorded owner is a destination role and receives no notification. A production record would need the reviewer identity, policy version and the destination at the time of decision.
+A single-browser demo has limits. Clearing browser storage loses records. The clock does not advance. Switching cases, searching, and filtering preserve an unsaved action and reason within the tab. Reload or reset clears drafts. Two simultaneous writers cannot obtain a transactional lock across devices. The recorded owner is a destination role and receives no notification. New demo decisions capture the destination, demo policy version, receipt, inspection and evidence summary. Production use additionally requires authenticated identity and an authoritative event store.
 
 ## Production handoff proposal
 

@@ -35,3 +35,5 @@ The initial segment is a hypothesis: an apparel retailer with distinct warehouse
 Recruit a returns reviewer, warehouse operator and finance approver from two distinct merchants. Ask each to reconstruct the last two exceptions using redacted records. Capture the signal that opened the case, the first owner, missing evidence, transfers, times and eventual disposition. Seek a counterexample where refund-before-receipt is intentional. Ask the lead to configure the existing tool for the same two cases before discussing a new product.
 
 Stop discovery if teams already resolve these cases reliably in their current queue. If the costly delay occurs at carrier pickup or refund settlement, investigate that step before expanding this prototype. The [pilot plan](pilot.md) defines the test if the handoff problem survives discovery.
+
+[Merchant interview guide](../research/field-study.md) includes disconfirming questions, required observations and an advance-or-stop decision for two merchants.

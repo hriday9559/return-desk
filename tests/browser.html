@@ -1,40 +1,74 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><title>Return Desk browser acceptance</title>
-<h1>Browser acceptance</h1><p>Runs against fictional cases on this origin. Use a dedicated test origin.</p>
-<button id="run">Run browser checks</button><pre id="result">Ready</pre><iframe title="Test workspace" hidden></iframe>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Return Desk browser acceptance</title>
+<style>body{font:16px/1.5 system-ui;margin:24px}pre{white-space:pre-wrap}iframe{position:absolute;left:-2000px;width:375px;height:720px;border:0}</style>
+<h1>Browser acceptance</h1><p>Each run uses a fresh test workspace on this device.</p>
+<button id="run">Run browser checks</button><pre id="result" role="status">Ready</pre><iframe tabindex="-1" aria-hidden="true" title="Test workspace"></iframe>
 <script>
 const frame=document.querySelector('iframe');
 const result=document.getElementById('result');
-const checks=[];
-function check(condition,label){if(!condition)throw Error(label);checks.push(label)}
-async function load(){
-  const ready=new Promise(resolve=>frame.addEventListener('load',resolve,{once:true}));
-  frame.src='../index.html?run='+Math.random();await ready;
-}
 async function run(){
-  const button=document.getElementById('run');button.disabled=true;checks.length=0;
-  const field=id=>frame.contentDocument.getElementById(id);
-  const select=(id,val)=>{field(id).value=val;field(id).dispatchEvent(new Event('change'))};
-  const search=val=>{field('query').value=val;field('query').dispatchEvent(new Event('input'))};
+  const button=document.getElementById('run');
+  button.disabled=true;result.textContent='Running…';delete result.dataset.status;
+  const id=crypto.randomUUID().replaceAll('-','');
+  const checks=[];
+  const doc=()=>frame.contentDocument;
+  const field=name=>doc().getElementById(name);
+  function check(condition,label){if(!condition)throw Error(label);checks.push(label)}
+  async function load(){
+    const ready=new Promise((resolve,reject)=>{
+      const timeout=setTimeout(()=>reject(Error('App load timed out')),12000);
+      frame.addEventListener('load',()=>{clearTimeout(timeout);resolve()},{once:true});
+    });
+    frame.src='../index.html?acceptance='+id+'&load='+Math.random();await ready;
+    if(!field('open'))throw Error('App controls unavailable');
+  }
+  function set(name,value,event){
+    field(name).value=value;field(name).dispatchEvent(new frame.contentWindow.Event(event));
+  }
+  const pick=action=>set('action',action,'change');
+  const note=value=>set('note',value,'input');
+  const search=value=>set('query',value,'input');
   const reset=answer=>{frame.contentWindow.confirm=()=>answer;field('reset').click()};
-  const submit=()=>frame.contentDocument.querySelector('form').requestSubmit();
+  const submit=()=>doc().querySelector('form').requestSubmit();
+  const advance=()=>doc().querySelector('.history button').click();
   try{
-    await load();reset(true);
+    await load();
     check(field('open').textContent==='6' && field('late').textContent==='2','Initial counts');
-    check(field('action').options[2].disabled,'Refund blocked on pending inspection');
-    field('note').value='Please attach the condition report.';submit();
+    check(doc().documentElement.clientWidth===375 && doc().documentElement.scrollWidth<=375,'375 px viewport fits');
+    check(field('action').querySelector('[value="Recommend refund"]').disabled,'Refund blocked on pending inspection');
+    note('Please attach the condition report.');submit();
+    check(field('closed').textContent==='0' && !field('action').validity.valid,'Explicit action required');
+    pick('Request evidence');search('polo');search('weekender');
+    check(field('note').value==='Please attach the condition report.' && field('action').value==='Request evidence','Case draft survives search and switching');
+    submit();
     check(field('detail').textContent.includes('Warehouse operations') && field('closed').textContent==='1','Warehouse handoff');
-    select('filter','Awaiting review');check(field('caseTitle').textContent==='Merino polo','Next overdue case');
-    select('action','Recommend refund');field('note').value='Garment passed inspection on intake.';submit();
+    check(field('detail').textContent.includes('Evidence at decision: Intake scan') && field('detail').textContent.includes('Demo returns policy 1'),'Evidence and policy retained');
+    advance();check(field('caseTitle').textContent==='Merino polo' && field('query').value==='','Next open case clears old search');
+    check(doc().activeElement===field('caseTitle'),'Next case receives keyboard focus');
+    pick('Recommend refund');note('Garment passed inspection on intake.');submit();
     check(field('detail').textContent.includes('Finance review') && field('late').textContent==='0','Finance handoff');
-    await load();select('filter','Decided');
+    await load();set('filter','Decided','change');
     check(field('cases').querySelectorAll('button').length===2,'Decisions survive reload');
     search('unknown');check(!field('action') && field('detail').textContent.includes('No case selected'),'Empty search');
     search('');reset(false);check(field('closed').textContent==='2','Cancelled reset');
+    advance();search('RD-1053');pick('Escalate');note('SKU differs from the order line.');submit();
+    check(field('detail').textContent.includes('Operations lead'),'Escalation handoff');
     reset(true);check(field('closed').textContent==='0' && field('filter').value==='Awaiting review','Confirmed reset');
-    result.dataset.status='passed';result.textContent=checks.join('\n')+'\nAll checks passed.';
+    const blocked=()=>{throw new DOMException('Storage unavailable','SecurityError')};
+    Object.defineProperty(frame.contentWindow,'localStorage',{get:blocked,configurable:true});
+    pick('Request evidence');note('Please attach the intake report.');submit();
+    check(field('warning').textContent.includes('session only') && field('closed').textContent==='1','Blocked storage retains session decision');
+    await load();check(field('closed').textContent==='0','Session fallback expires on reload');
+    result.dataset.status='passed';result.textContent=checks.join('\n')+'\nAll '+checks.length+' checks passed.';
   }catch(err){result.dataset.status='failed';result.textContent=checks.join('\n')+'\nFAIL — '+err.message}
-  button.disabled=false;
+  finally{
+    try{
+      const prefix='return-desk.test.'+id+'.';
+      for(const key of Object.keys(localStorage))if(key.startsWith(prefix))localStorage.removeItem(key);
+    }catch{}
+    button.disabled=false;
+  }
 }
 document.getElementById('run').onclick=run;
 if(new URLSearchParams(location.search).has('autorun'))run();
